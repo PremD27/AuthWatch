@@ -1,0 +1,100 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum AuthEventType {
+  LOGIN_SUCCESS
+  LOGIN_FAILURE
+}
+
+enum AuthResult {
+  SUCCESS
+  FAILURE
+}
+
+enum AlertType {
+  FAILED_BURST_IP
+  PASSWORD_SPRAY
+  IMPOSSIBLE_TRAVEL
+}
+
+enum AlertStatus {
+  PENDING
+  IN_PROGRESS
+  RESOLVED
+}
+
+enum AlertSeverity {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+model AuthEvent {
+  id String @id @default(uuid())
+  occurredAt DateTime
+  ingestedAt DateTime @default(now())
+  eventType AuthEventType
+  result AuthResult
+  userIdentifier String
+  userIdNormalized String
+  ipAddress String
+  country String?
+  region String?
+  city String?
+  latitude Float?
+  longitude Float?
+  userAgent String?
+  failureReason String?
+  sourceApp String?
+  rawMetadata Json?
+
+  @@index([ipAddress, occurredAt])
+  @@index([userIdNormalized, occurredAt])
+}
+
+model UserBaseline {
+  id String @id @default(uuid())
+  userIdentifier String @unique
+  lastSuccessfulLoginAt DateTime?
+  lastSuccessfulIp String?
+  lastSuccessfulLocation String?
+  lastSuccessfulLat Float?
+  lastSuccessfulLong Float?
+  knownLocations String[]
+  lastSuccessfulUserAgents String[]
+  updatedAt DateTime @updatedAt
+}
+
+model Alert {
+  id String @id @default(uuid())
+  createdAt DateTime @default(now())
+  userIdentifier String?
+  alertType AlertType
+  severity AlertSeverity
+  status AlertStatus @default(PENDING)
+  title String
+  description String
+  ipAddress String?
+  evidence Json
+  dedupeKey String @unique
+  windowStart DateTime
+  windowEnd DateTime
+  updatedAt DateTime @updatedAt
+
+  @@index([severity, createdAt])
+  @@index([alertType, createdAt])
+  @@index([status, createdAt])
+}
+
+
