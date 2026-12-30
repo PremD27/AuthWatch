@@ -1,7 +1,7 @@
 import type { AuthEvent } from "@/app/generated/prisma/client";
 import { db } from "@/lib/db";
 import { AuthEventInput } from "@/lib/validation";
-import { normalizeIp, normalizeUserId } from "@/scripts/normalize";
+import { normalizeIp, normalizeUserId } from "@/lib/normalize";
 
 export async function POST(request: Request){
     // Parse JSON
